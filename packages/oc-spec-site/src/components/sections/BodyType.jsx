@@ -57,6 +57,9 @@ function BodyType({ bodyType, schema }) {
     // and then the nested data structure
     if (body.properties && body.properties.data) {
       const dataProperty = body.properties.data;
+      const itemSchema = dataProperty.items?.$ref
+        ? schema.$defs[dataProperty.items.$ref.split('/').pop()]
+        : dataProperty.items;
       return (
         <>
           <PropertyTable 
@@ -64,13 +67,13 @@ function BodyType({ bodyType, schema }) {
             order={Object.keys(body.properties)}
             required={body.required}
           />
-          {dataProperty.items && (
+          {itemSchema?.properties && (
             <>
               <h4 className={`text-sm font-semibold mt-4 mb-2`}>Data Item Structure</h4>
               <PropertyTable 
-                properties={dataProperty.items.properties}
-                order={Object.keys(dataProperty.items.properties)}
-                required={dataProperty.items.required}
+                properties={itemSchema.properties}
+                order={Object.keys(itemSchema.properties)}
+                required={itemSchema.required}
               />
             </>
           )}
